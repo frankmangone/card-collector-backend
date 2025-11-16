@@ -62,9 +62,9 @@ export class CardsService {
     return { data, total };
   }
 
-  async findById(id: string): Promise<CardDefinition | null> {
+  async findByUuid(uuid: string): Promise<CardDefinition | null> {
     return this.cardsRepository.findOne({
-      where: { id },
+      where: { uuid },
     });
   }
 

@@ -18,8 +18,11 @@ export enum GameType {
 @Index(['external_id'])
 @Index(['game'])
 export class CardDefinition {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @Column({ type: 'uuid', generated: 'uuid' })
+  uuid: string;
 
   @Column({ type: 'varchar', nullable: true })
   external_id: string;

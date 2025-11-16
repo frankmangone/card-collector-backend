@@ -69,7 +69,7 @@ export class AuthService {
   }
 
   private generateToken(user: User): { access_token: string } {
-    const payload = { sub: user.id, email: user.email };
+    const payload = { sub: user.uuid, email: user.email };
     const access_token = this.jwtService.sign(payload);
 
     return { access_token };

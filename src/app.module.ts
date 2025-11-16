@@ -9,6 +9,7 @@ import { validate } from './config/env.validation';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { CardsModule } from './cards/cards.module';
+import { CollectionsModule } from './collections/collections.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { CardsModule } from './cards/cards.module';
     AuthModule,
     UsersModule,
     CardsModule,
+    CollectionsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

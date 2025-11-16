@@ -1,5 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
@@ -16,6 +17,30 @@ async function bootstrap() {
       },
     }),
   );
+
+  // Swagger/OpenAPI setup
+  const config = new DocumentBuilder()
+    .setTitle('TCG Collections API')
+    .setDescription('API for managing trading card game collections with collaboration and sharing features')
+    .setVersion('1.0.0')
+    .addBearerAuth(
+      { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+      'access_token',
+    )
+    .addTag('Auth', 'Authentication endpoints')
+    .addTag('Users', 'User profile endpoints')
+    .addTag('Cards', 'Card search and management')
+    .addTag('Collections', 'Collection CRUD operations')
+    .addTag('Collaborators', 'Collection collaboration management')
+    .addTag('Share Links', 'Public sharing links')
+    .build();
+
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api/docs', app, document, {
+    swaggerOptions: {
+      persistAuthorization: true, // Keep auth token in localStorage
+    },
+  });
 
   await app.listen(process.env.PORT ?? 3000);
 }

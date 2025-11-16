@@ -12,9 +12,9 @@ export class UsersService {
     private usersRepository: Repository<User>,
   ) {}
 
-  async findById(id: string): Promise<User> {
+  async findByUuid(uuid: string): Promise<User> {
     const user = await this.usersRepository.findOne({
-      where: { id },
+      where: { uuid },
     });
 
     if (!user) {
@@ -30,8 +30,8 @@ export class UsersService {
     });
   }
 
-  async getProfile(id: string): Promise<UserProfile> {
-    const user = await this.findById(id);
+  async getProfile(uuid: string): Promise<UserProfile> {
+    const user = await this.findByUuid(uuid);
     // Don't expose password hash in response
     const { password_hash, ...profile } = user;
     return profile;
