@@ -4,12 +4,12 @@ import { Collection } from './entities/collection.entity';
 import { CollectionEntry } from './entities/collection-entry.entity';
 import { CollectionCollaborator } from './entities/collection-collaborator.entity';
 import { ShareLink } from './entities/share-link.entity';
-import { CollectionsService } from './collections.service';
-import { CollaboratorsService } from './collaborators.service';
-import { ShareLinksService } from './share-links.service';
-import { CollectionsController } from './collections.controller';
-import { CollaboratorsController } from './collaborators.controller';
-import { ShareLinksController } from './share-links.controller';
+import { CollectionsService } from './services/collections.service';
+import { CollaboratorsService } from './services/collaborators.service';
+import { ShareLinksService } from './services/share-links.service';
+import { CollectionsController } from './controllers/collections.controller';
+import { CollaboratorsController } from './controllers/collaborators.controller';
+import { ShareLinksController } from './controllers/share-links.controller';
 import { UsersModule } from '../users/users.module';
 
 @Module({

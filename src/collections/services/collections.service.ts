@@ -6,13 +6,13 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Collection } from './entities/collection.entity';
-import { CollectionEntry } from './entities/collection-entry.entity';
-import { CollectionCollaborator, CollaboratorRole } from './entities/collection-collaborator.entity';
-import { CreateCollectionDto } from './dtos/create-collection.dto';
-import { UpdateCollectionDto } from './dtos/update-collection.dto';
-import { CreateEntryDto } from './dtos/create-entry.dto';
-import { UpdateEntryDto } from './dtos/update-entry.dto';
+import { Collection } from '../entities/collection.entity';
+import { CollectionEntry } from '../entities/collection-entry.entity';
+import { CollectionCollaborator, CollaboratorRole } from '../entities/collection-collaborator.entity';
+import { CreateCollectionDto } from '../dtos/create-collection.dto';
+import { UpdateCollectionDto } from '../dtos/update-collection.dto';
+import { CreateEntryDto } from '../dtos/create-entry.dto';
+import { UpdateEntryDto } from '../dtos/update-entry.dto';
 
 @Injectable()
 export class CollectionsService {

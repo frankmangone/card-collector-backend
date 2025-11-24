@@ -18,13 +18,13 @@ import {
   ApiBearerAuth,
   ApiParam,
 } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { User } from '../users/entities/user.entity';
-import { CollectionsService } from './collections.service';
-import { CollaboratorsService } from './collaborators.service';
-import { AddCollaboratorDto } from './dtos/add-collaborator.dto';
-import { UpdateCollaboratorDto } from './dtos/update-collaborator.dto';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { CurrentUser } from '../../auth/decorators/current-user.decorator';
+import { User } from '../../users/entities/user.entity';
+import { CollectionsService } from '../services/collections.service';
+import { CollaboratorsService } from '../services/collaborators.service';
+import { AddCollaboratorDto } from '../dtos/add-collaborator.dto';
+import { UpdateCollaboratorDto } from '../dtos/update-collaborator.dto';
 
 @ApiTags('Collaborators')
 @ApiBearerAuth('access_token')

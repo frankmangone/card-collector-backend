@@ -18,12 +18,12 @@ import {
   ApiParam,
   ApiQuery,
 } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { User } from '../users/entities/user.entity';
-import { CollectionsService } from './collections.service';
-import { ShareLinksService } from './share-links.service';
-import { ShareLinkType } from './entities/share-link.entity';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { CurrentUser } from '../../auth/decorators/current-user.decorator';
+import { User } from '../../users/entities/user.entity';
+import { CollectionsService } from '../services/collections.service';
+import { ShareLinksService } from '../services/share-links.service';
+import { ShareLinkType } from '../entities/share-link.entity';
 
 @ApiTags('Share Links')
 @Controller()

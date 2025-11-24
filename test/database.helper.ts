@@ -127,6 +127,7 @@ export class DatabaseHelper {
 
   /**
    * Clear all tables in the test database (useful between tests).
+   * Drops all tables and recreates the schema to ensure clean state.
    */
   async clearDatabase(): Promise<void> {
     const dataSource = this.getDataSource();
@@ -138,9 +139,20 @@ export class DatabaseHelper {
       AND tablename NOT IN ('migrations', 'migrations_lock')
     `);
 
-    // Clear each table
-    for (const table of tables) {
-      await dataSource.query(`TRUNCATE TABLE "${table.tablename}" CASCADE`);
+    // Disable foreign key constraints temporarily
+    await dataSource.query('SET session_replication_role = replica');
+
+    try {
+      // Drop each table explicitly (DROP CASCADE handles dependencies)
+      for (const table of tables) {
+        await dataSource.query(`DROP TABLE IF EXISTS "${table.tablename}" CASCADE`);
+      }
+    } finally {
+      // Re-enable foreign key constraints
+      await dataSource.query('SET session_replication_role = default');
     }
+
+    // Recreate schema by synchronizing from entities
+    await dataSource.synchronize();
   }
 }

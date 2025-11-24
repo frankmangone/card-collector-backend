@@ -17,14 +17,14 @@ import {
   ApiBearerAuth,
   ApiParam,
 } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { User } from '../users/entities/user.entity';
-import { CollectionsService } from './collections.service';
-import { CreateCollectionDto } from './dtos/create-collection.dto';
-import { UpdateCollectionDto } from './dtos/update-collection.dto';
-import { CreateEntryDto } from './dtos/create-entry.dto';
-import { UpdateEntryDto } from './dtos/update-entry.dto';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { CurrentUser } from '../../auth/decorators/current-user.decorator';
+import { User } from '../../users/entities/user.entity';
+import { CollectionsService } from '../services/collections.service';
+import { CreateCollectionDto } from '../dtos/create-collection.dto';
+import { UpdateCollectionDto } from '../dtos/update-collection.dto';
+import { CreateEntryDto } from '../dtos/create-entry.dto';
+import { UpdateEntryDto } from '../dtos/update-entry.dto';
 
 @ApiTags('Collections')
 @ApiBearerAuth('access_token')

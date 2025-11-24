@@ -7,9 +7,9 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { randomBytes } from 'crypto';
-import { ShareLink, ShareLinkType } from './entities/share-link.entity';
-import { Collection } from './entities/collection.entity';
-import { CollectionEntry } from './entities/collection-entry.entity';
+import { ShareLink, ShareLinkType } from '../entities/share-link.entity';
+import { Collection } from '../entities/collection.entity';
+import { CollectionEntry } from '../entities/collection-entry.entity';
 
 @Injectable()
 export class ShareLinksService {

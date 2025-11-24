@@ -6,10 +6,10 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { CollectionCollaborator, CollaboratorRole } from './entities/collection-collaborator.entity';
-import { Collection } from './entities/collection.entity';
-import { User } from '../users/entities/user.entity';
-import { UsersService } from '../users/users.service';
+import { CollectionCollaborator, CollaboratorRole } from '../entities/collection-collaborator.entity';
+import { Collection } from '../entities/collection.entity';
+import { User } from '../../users/entities/user.entity';
+import { UsersService } from '../../users/users.service';
 
 @Injectable()
 export class CollaboratorsService {
