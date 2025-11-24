@@ -28,12 +28,26 @@ export class CardsService {
       // Fetch cards from TCGPlayer API
       const cards = await this.tcgPlayerApiService.searchCards(query, game);
 
+      // Persist only new cards to database (by externalId)
+      const persistedCards: Partial<CardDefinition>[] = [];
+      for (const card of cards) {
+        const existing = await this.findByExternalId(card.externalId as string);
+        if (!existing) {
+          // Card doesn't exist, save it to DB
+          const saved = await this.create(card);
+          persistedCards.push(saved);
+        } else {
+          // Card already exists, use the API version (don't persist)
+          persistedCards.push(card);
+        }
+      }
+
       // Apply pagination to results
-      const paginatedCards = cards.slice(offset, offset + limit);
+      const paginatedCards = persistedCards.slice(offset, offset + limit);
 
       return {
         data: paginatedCards,
-        total: cards.length,
+        total: persistedCards.length,
       };
     } catch (error) {
       // If API fails, return empty results
