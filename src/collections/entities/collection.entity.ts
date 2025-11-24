@@ -7,7 +7,6 @@ import {
   ManyToOne,
   OneToMany,
   Index,
-  ForeignKey,
 } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
 import { CollectionEntry } from './collection-entry.entity';
@@ -29,7 +28,6 @@ export class Collection {
   owner_id: number;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @ForeignKey(() => User)
   owner: User;
 
   @Column({ type: 'varchar', length: 255 })

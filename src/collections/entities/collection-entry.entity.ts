@@ -6,7 +6,6 @@ import {
   UpdateDateColumn,
   ManyToOne,
   Index,
-  ForeignKey,
   Unique,
 } from 'typeorm';
 import { Collection } from './collection.entity';
@@ -36,14 +35,12 @@ export class CollectionEntry {
   @ManyToOne(() => Collection, (collection) => collection.entries, {
     onDelete: 'CASCADE',
   })
-  @ForeignKey(() => Collection)
   collection: Collection;
 
   @Column()
   card_definition_id: number;
 
   @ManyToOne(() => CardDefinition, { onDelete: 'CASCADE' })
-  @ForeignKey(() => CardDefinition)
   card_definition: CardDefinition;
 
   @Column({ type: 'integer', default: 1 })

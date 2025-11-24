@@ -4,7 +4,6 @@ import {
   Column,
   CreateDateColumn,
   ManyToOne,
-  ForeignKey,
   Unique,
 } from 'typeorm';
 import { Collection } from './collection.entity';
@@ -31,14 +30,12 @@ export class CollectionCollaborator {
   @ManyToOne(() => Collection, (collection) => collection.collaborators, {
     onDelete: 'CASCADE',
   })
-  @ForeignKey(() => Collection)
   collection: Collection;
 
   @Column()
   user_id: number;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @ForeignKey(() => User)
   user: User;
 
   @Column({ type: 'enum', enum: CollaboratorRole })

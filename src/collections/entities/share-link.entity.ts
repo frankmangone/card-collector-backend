@@ -5,7 +5,6 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToOne,
-  ForeignKey,
   Index,
   Unique,
 } from 'typeorm';
@@ -33,7 +32,6 @@ export class ShareLink {
   @ManyToOne(() => Collection, (collection) => collection.share_links, {
     onDelete: 'CASCADE',
   })
-  @ForeignKey(() => Collection)
   collection: Collection;
 
   @Column({ type: 'enum', enum: ShareLinkType })

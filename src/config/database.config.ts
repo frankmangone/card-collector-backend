@@ -16,7 +16,7 @@ export const databaseConfig = registerAs(
       migrations: [path.join(__dirname, '../migrations/*.ts')],
       migrationsTableName: 'migrations',
       synchronize: process.env.NODE_ENV !== 'production',
-      logging: process.env.NODE_ENV !== 'production',
+      logging: process.env.NODE_ENV !== 'production' && process.env.NODE_ENV !== 'test',
       dropSchema: false,
     };
   },
