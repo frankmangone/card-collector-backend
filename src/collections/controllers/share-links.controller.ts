@@ -129,11 +129,11 @@ export class ShareLinksController {
         card: {
           uuid: e.card_definition?.uuid,
           name: e.card_definition?.name,
-          card_code: e.card_definition?.card_code,
-          set_code: e.card_definition?.set_code,
-          set_name: e.card_definition?.set_name,
+          cardCode: e.card_definition?.cardCode,
+          setCode: e.card_definition?.setCode,
+          setName: e.card_definition?.setName,
           type: e.card_definition?.type,
-          image_url: e.card_definition?.image_url,
+          imageUrl: e.card_definition?.imageUrl,
         },
       })),
     };

@@ -69,8 +69,12 @@ export class CardsController {
     @Query('limit') limit?: string,
     @Query('offset') offset?: string,
   ) {
-    if (!query || !game) {
-      throw new BadRequestException('query and game parameters are required');
+    if (!query) {
+      throw new BadRequestException('query parameter is required');
+    }
+
+    if (!game) {
+      throw new BadRequestException('game parameter is required');
     }
 
     // Validate game type

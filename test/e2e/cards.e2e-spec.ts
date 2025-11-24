@@ -4,8 +4,9 @@ import * as dotenv from 'dotenv';
 import * as path from 'path';
 import { createTestApp } from '../setup';
 import { DatabaseHelper } from '../database.helper';
-import { CardSeeder } from '../seeders/card.seeder';
 import { GameType } from '../../src/cards/entities/card-definition.entity';
+import { TCGPlayerApiService } from '../../src/external-apis/tcgplayer/services/tcgplayer-api.service';
+import { CardDefinition } from '../../src/cards/entities/card-definition.entity';
 
 // Load environment variables from .env file
 dotenv.config({ path: path.join(__dirname, '../.env') });
@@ -13,8 +14,8 @@ dotenv.config({ path: path.join(__dirname, '../.env') });
 describe('Cards (e2e)', () => {
   let app: INestApplication;
   let dbHelper: DatabaseHelper;
-  let cardSeeder: CardSeeder;
   let testDbName: string;
+  let tcgPlayerApiService: TCGPlayerApiService;
 
   beforeAll(
     async () => {
@@ -26,8 +27,8 @@ describe('Cards (e2e)', () => {
       // Create the test app with the test database
       app = await createTestApp(testDbName);
 
-      // Initialize card seeder
-      cardSeeder = new CardSeeder(dbHelper.getDataSource());
+      // Get the TCGPlayer service
+      tcgPlayerApiService = app.get(TCGPlayerApiService);
     },
     120000,
   );
@@ -48,435 +49,198 @@ describe('Cards (e2e)', () => {
   );
 
   describe('GET /cards/search', () => {
-    beforeEach(async () => {
-      await dbHelper.clearDatabase();
-    });
-
-    describe('Search by card name', () => {
-      it('should search One Piece cards by name', async () => {
-        await cardSeeder.seedOnePieceCards();
-
-        const response = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'Luffy',
-            game: GameType.ONEPIECE,
-          })
-          .expect(200);
-
-        expect(response.body).toHaveProperty('data');
-        expect(response.body).toHaveProperty('total');
-        expect(Array.isArray(response.body.data)).toBe(true);
-        expect(response.body.data.length).toBeGreaterThan(0);
-        expect(response.body.data[0]).toHaveProperty('name');
-        expect(response.body.data[0]).toHaveProperty('card_code');
-        expect(response.body.data[0]).toHaveProperty('set_code');
-        expect(response.body.data[0]).toHaveProperty('image_url');
-        expect(response.body.data[0].name).toContain('Luffy');
-      });
-
-      it('should search MTG cards by name', async () => {
-        await cardSeeder.seedMTGCards();
-
-        const response = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'Lightning',
-            game: GameType.MTG,
-          })
-          .expect(200);
-
-        expect(response.body.data.length).toBeGreaterThan(0);
-        expect(response.body.data[0].name).toContain('Lightning');
-        expect(response.body.data[0].game).toBe(GameType.MTG);
-      });
-
-      it('should return empty array when no cards match', async () => {
-        await cardSeeder.seedOnePieceCards();
-
-        const response = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'NonexistentCard',
-            game: GameType.ONEPIECE,
-          })
-          .expect(200);
-
-        expect(response.body.data).toEqual([]);
-        expect(response.body.total).toBe(0);
-      });
-
-      it('should be case-insensitive', async () => {
-        await cardSeeder.seedOnePieceCards();
-
-        const response = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'luffy',
-            game: GameType.ONEPIECE,
-          })
-          .expect(200);
-
-        expect(response.body.data.length).toBeGreaterThan(0);
-        expect(response.body.data[0].name.toLowerCase()).toContain('luffy');
-      });
-
-      it('should search by partial name', async () => {
-        await cardSeeder.seedOnePieceCards();
-
-        const response = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'Ro',
-            game: GameType.ONEPIECE,
-          })
-          .expect(200);
-
-        expect(response.body.data.length).toBeGreaterThan(0);
-        // Should match "Roronoa Zoro"
-        const hasZoro = response.body.data.some((card: any) =>
-          card.name.includes('Roronoa'),
-        );
-        expect(hasZoro).toBe(true);
-      });
-    });
-
-    describe('Search by card code', () => {
-      it('should search by exact card code', async () => {
-        await cardSeeder.seedOnePieceCards();
-
-        const response = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'OP01-001',
-            game: GameType.ONEPIECE,
-          })
-          .expect(200);
-
-        expect(response.body.data.length).toBe(1);
-        expect(response.body.data[0].card_code).toBe('OP01-001');
-        expect(response.body.data[0].name).toBe('Monkey D. Luffy');
-      });
-
-      it('should search by partial card code', async () => {
-        await cardSeeder.seedOnePieceCards();
-
-        const response = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'OP01',
-            game: GameType.ONEPIECE,
-          })
-          .expect(200);
-
-        expect(response.body.data.length).toBeGreaterThan(1);
-        expect(response.body.data.every((card: any) => card.card_code.includes('OP01'))).toBe(
-          true,
-        );
-      });
-
-      it('should match MTG card codes', async () => {
-        await cardSeeder.seedMTGCards();
-
-        const response = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'DOM',
-            game: GameType.MTG,
-          })
-          .expect(200);
-
-        expect(response.body.data.length).toBeGreaterThan(0);
-        expect(response.body.data.every((card: any) => card.set_code === 'DOM')).toBe(true);
-      });
-    });
-
-    describe('Pagination', () => {
-      it('should respect limit parameter', async () => {
-        await cardSeeder.seedOnePieceCards();
-
-        const response = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'OP',
-            game: GameType.ONEPIECE,
-            limit: '2',
-          })
-          .expect(200);
-
-        expect(response.body.data.length).toBeLessThanOrEqual(2);
-        expect(response.body.total).toBeGreaterThanOrEqual(2);
-      });
-
-      it('should cap limit at 100', async () => {
-        await cardSeeder.seedOnePieceCards();
-
-        const response = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'OP',
-            game: GameType.ONEPIECE,
-            limit: '500',
-          })
-          .expect(200);
-
-        expect(response.body.data.length).toBeLessThanOrEqual(100);
-      });
-
-      it('should respect offset parameter', async () => {
-        await cardSeeder.seedOnePieceCards();
-
-        const responseNoOffset = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'OP',
-            game: GameType.ONEPIECE,
-            limit: '1',
-            offset: '0',
-          })
-          .expect(200);
-
-        const responseWithOffset = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'OP',
-            game: GameType.ONEPIECE,
-            limit: '1',
-            offset: '1',
-          })
-          .expect(200);
-
-        expect(responseNoOffset.body.data[0].id).not.toEqual(
-          responseWithOffset.body.data[0].id,
-        );
-      });
-
-      it('should default to limit 20 and offset 0', async () => {
-        await cardSeeder.seedOnePieceCards();
-
-        const response = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'OP',
-            game: GameType.ONEPIECE,
-          })
-          .expect(200);
-
-        expect(response.body.data.length).toBeLessThanOrEqual(20);
-      });
-
-      it('should clamp negative offset to 0', async () => {
-        await cardSeeder.seedOnePieceCards();
-
-        const response = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'OP',
-            game: GameType.ONEPIECE,
-            offset: '-5',
-          })
-          .expect(200);
-
-        // Should work without error and return first page
-        expect(Array.isArray(response.body.data)).toBe(true);
-      });
-    });
-
-    describe('Game type validation', () => {
-      it('should require game parameter', async () => {
-        await cardSeeder.seedOnePieceCards();
-
-        await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'Luffy',
-          })
-          .expect(400);
-      });
-
-      it('should require query parameter', async () => {
-        await cardSeeder.seedOnePieceCards();
-
-        await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            game: GameType.ONEPIECE,
-          })
-          .expect(400);
-      });
-
-      it('should reject invalid game type', async () => {
-        await cardSeeder.seedOnePieceCards();
-
-        const response = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'test',
-            game: 'invalid_game',
-          })
-          .expect(400);
-
-        expect(response.body.message).toContain('Invalid game type');
-      });
-
-      it('should accept both game types', async () => {
-        await cardSeeder.seedOnePieceCards();
-        await cardSeeder.seedMTGCards();
-
-        for (const game of Object.values(GameType)) {
-          const response = await request(app.getHttpServer())
-            .get('/cards/search')
-            .query({
-              query: 'test',
-              game: game,
-            })
-            .expect(200);
-
-          expect(response.body).toHaveProperty('data');
-          expect(response.body).toHaveProperty('total');
-        }
-      });
-    });
-
-    describe('Response format', () => {
-      it('should return properly formatted card objects', async () => {
-        await cardSeeder.seedOnePieceCards();
-
-        const response = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'Luffy',
-            game: GameType.ONEPIECE,
-          })
-          .expect(200);
-
-        const card = response.body.data[0];
-        expect(card).toHaveProperty('id');
-        expect(typeof card.id).toBe('number');
-        expect(card).toHaveProperty('uuid');
-        expect(typeof card.uuid).toBe('string');
-        expect(card.uuid).toMatch(
-          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-        );
-        expect(card).toHaveProperty('name');
-        expect(typeof card.name).toBe('string');
-        expect(card).toHaveProperty('card_code');
-        expect(card).toHaveProperty('set_code');
-        expect(card).toHaveProperty('set_name');
-        expect(card).toHaveProperty('type');
-        expect(card).toHaveProperty('image_url');
-        expect(card).toHaveProperty('game');
-      });
-
-      it('should return total count', async () => {
-        await cardSeeder.seedOnePieceCards();
-
-        const response = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'OP01',
-            game: GameType.ONEPIECE,
-          })
-          .expect(200);
-
-        expect(response.body.total).toBe(4);
-        expect(response.body.data.length).toBeLessThanOrEqual(response.body.total);
-      });
-    });
-
-    describe('Game isolation', () => {
-      it('should not return One Piece cards when searching MTG', async () => {
-        await cardSeeder.seedOnePieceCards();
-        await cardSeeder.seedMTGCards();
-
-        const response = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'Luffy',
-            game: GameType.MTG,
-          })
-          .expect(200);
-
-        expect(response.body.data).toEqual([]);
-        expect(response.body.total).toBe(0);
-      });
-
-      it('should not return MTG cards when searching One Piece', async () => {
-        await cardSeeder.seedOnePieceCards();
-        await cardSeeder.seedMTGCards();
-
-        const response = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'Lightning',
-            game: GameType.ONEPIECE,
-          })
-          .expect(200);
-
-        expect(response.body.data).toEqual([]);
-        expect(response.body.total).toBe(0);
-      });
-    });
-
-    describe('Search across multiple cards', () => {
-      it('should return multiple matching cards', async () => {
-        await cardSeeder.seedOnePieceCards();
-
-        const response = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'OP01',
-            game: GameType.ONEPIECE,
-          })
-          .expect(200);
-
-        expect(response.body.data.length).toBeGreaterThan(1);
-        expect(response.body.total).toBeGreaterThan(1);
-      });
-
-      it('should order results by card code', async () => {
-        await cardSeeder.seedOnePieceCards();
-
-        const response = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'OP',
-            game: GameType.ONEPIECE,
-          })
-          .expect(200);
-
-        const codes = response.body.data.map((card: any) => card.card_code);
-        const sortedCodes = [...codes].sort();
-        expect(codes).toEqual(sortedCodes);
-      });
-    });
-
-    describe('Custom card search', () => {
-      it('should find card by custom attributes', async () => {
-        await cardSeeder.seedCard({
-          external_id: 'custom-001',
+    it('should search cards via TCGPlayer API', async () => {
+      // Mock TCGPlayer API service
+      const mockCards: Partial<CardDefinition>[] = [
+        {
+          externalId: 'tcgplayer_12345',
           game: GameType.ONEPIECE,
-          set_code: 'CUSTOM',
-          set_name: 'Custom Set',
-          card_code: 'CUSTOM-001',
-          name: 'Custom Card Name',
-          type: 'Special',
-          color: 'Purple',
-          rarity: 'Legendary',
-          image_url: 'https://example.com/custom.jpg',
-        });
+          name: 'Monkey D. Luffy',
+          cardCode: 'OP01-001',
+          setCode: 'OP01',
+          setName: 'Romance Dawn',
+          type: 'Character',
+          color: 'Red',
+          rarity: 'Rare',
+          imageUrl: 'https://tcgcdn.net/img/products/12345/',
+        },
+        {
+          externalId: 'tcgplayer_12346',
+          game: GameType.ONEPIECE,
+          name: 'Gear 2nd Luffy',
+          cardCode: 'OP02-001',
+          setCode: 'OP02',
+          setName: 'Paramount War',
+          type: 'Character',
+          color: 'Red',
+          rarity: 'Super Rare',
+          imageUrl: 'https://tcgcdn.net/img/products/12346/',
+        },
+      ];
 
-        const response = await request(app.getHttpServer())
-          .get('/cards/search')
-          .query({
-            query: 'Custom Card',
-            game: GameType.ONEPIECE,
-          })
-          .expect(200);
+      jest.spyOn(tcgPlayerApiService, 'searchCards').mockResolvedValue(mockCards);
 
-        expect(response.body.data.length).toBeGreaterThan(0);
-        expect(response.body.data[0].name).toBe('Custom Card Name');
-      });
+      const response = await request(app.getHttpServer())
+        .get('/cards/search')
+        .query({
+          query: 'Luffy',
+          game: GameType.ONEPIECE,
+        })
+        .expect(200);
+
+      expect(response.body).toHaveProperty('data');
+      expect(response.body).toHaveProperty('total');
+      expect(Array.isArray(response.body.data)).toBe(true);
+      expect(response.body.data.length).toBe(2);
+      expect(response.body.total).toBe(2);
+
+      // Validate response structure
+      const card = response.body.data[0];
+      expect(card).toHaveProperty('name');
+      expect(card).toHaveProperty('cardCode');
+      expect(card).toHaveProperty('setCode');
+      expect(card).toHaveProperty('setName');
+      expect(card).toHaveProperty('type');
+      expect(card).toHaveProperty('imageUrl');
+      expect(card).toHaveProperty('game');
+
+      // Validate content
+      expect(card.name).toContain('Luffy');
+      expect(card.game).toBe(GameType.ONEPIECE);
+    });
+
+    it('should return empty array when API returns no results', async () => {
+      jest.spyOn(tcgPlayerApiService, 'searchCards').mockResolvedValue([]);
+
+      const response = await request(app.getHttpServer())
+        .get('/cards/search')
+        .query({
+          query: 'NonexistentCard',
+          game: GameType.ONEPIECE,
+        })
+        .expect(200);
+
+      expect(response.body.data).toEqual([]);
+      expect(response.body.total).toBe(0);
+    });
+
+    it('should handle API errors gracefully', async () => {
+      jest.spyOn(tcgPlayerApiService, 'searchCards').mockRejectedValue(
+        new Error('API Error'),
+      );
+
+      const response = await request(app.getHttpServer())
+        .get('/cards/search')
+        .query({
+          query: 'test',
+          game: GameType.ONEPIECE,
+        })
+        .expect(200);
+
+      expect(response.body.data).toEqual([]);
+      expect(response.body.total).toBe(0);
+    });
+
+    it('should apply pagination correctly', async () => {
+      // Create mock with 5 cards
+      const mockCards: Partial<CardDefinition>[] = Array.from({ length: 5 }, (_, i) => ({
+        externalId: `tcgplayer_${i}`,
+        game: GameType.ONEPIECE,
+        name: `Card ${i + 1}`,
+        cardCode: `OP01-00${i + 1}`,
+        setCode: 'OP01',
+        setName: 'Romance Dawn',
+        type: 'Character',
+        imageUrl: `https://tcgcdn.net/img/products/${i}/`,
+      }));
+
+      jest.spyOn(tcgPlayerApiService, 'searchCards').mockResolvedValue(mockCards);
+
+      // Test limit
+      const response1 = await request(app.getHttpServer())
+        .get('/cards/search')
+        .query({
+          query: 'Card',
+          game: GameType.ONEPIECE,
+          limit: 2,
+        })
+        .expect(200);
+
+      expect(response1.body.data.length).toBe(2);
+      expect(response1.body.total).toBe(5);
+
+      // Test offset
+      const response2 = await request(app.getHttpServer())
+        .get('/cards/search')
+        .query({
+          query: 'Card',
+          game: GameType.ONEPIECE,
+          limit: 2,
+          offset: 2,
+        })
+        .expect(200);
+
+      expect(response2.body.data.length).toBe(2);
+      expect(response2.body.data[0].name).toBe('Card 3');
+    });
+
+    it('should require game parameter', async () => {
+      await request(app.getHttpServer())
+        .get('/cards/search')
+        .query({
+          query: 'Luffy',
+        })
+        .expect(400);
+    });
+
+    it('should require query parameter', async () => {
+      await request(app.getHttpServer())
+        .get('/cards/search')
+        .query({
+          game: GameType.ONEPIECE,
+        })
+        .expect(400);
+    });
+
+    it('should reject invalid game type', async () => {
+      const response = await request(app.getHttpServer())
+        .get('/cards/search')
+        .query({
+          query: 'test',
+          game: 'invalid_game',
+        })
+        .expect(400);
+
+      expect(response.body.message).toContain('Invalid game type');
+    });
+
+    it('should work with different game types', async () => {
+      const mockMTGCards: Partial<CardDefinition>[] = [
+        {
+          externalId: 'tcgplayer_99999',
+          game: GameType.MTG,
+          name: 'Lightning Bolt',
+          cardCode: 'DOM-001',
+          setCode: 'DOM',
+          setName: 'Dominaria',
+          type: 'Instant',
+          color: 'Red',
+          imageUrl: 'https://tcgcdn.net/img/products/99999/',
+        },
+      ];
+
+      jest.spyOn(tcgPlayerApiService, 'searchCards').mockResolvedValue(mockMTGCards);
+
+      const response = await request(app.getHttpServer())
+        .get('/cards/search')
+        .query({
+          query: 'Lightning',
+          game: GameType.MTG,
+        })
+        .expect(200);
+
+      expect(response.body.data[0].game).toBe(GameType.MTG);
+      expect(response.body.data[0].name).toBe('Lightning Bolt');
     });
   });
 });

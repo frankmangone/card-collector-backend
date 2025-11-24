@@ -13,9 +13,9 @@ export enum GameType {
 }
 
 @Entity('card_definitions')
-@Index(['game', 'card_code'])
+@Index(['game', 'cardCode'])
 @Index(['game', 'name'])
-@Index(['external_id'])
+@Index(['externalId'])
 @Index(['game'])
 export class CardDefinition {
   @PrimaryGeneratedColumn()
@@ -24,20 +24,20 @@ export class CardDefinition {
   @Column({ type: 'uuid', generated: 'uuid' })
   uuid: string;
 
-  @Column({ type: 'varchar', nullable: true })
-  external_id: string;
+  @Column({ name: 'external_id', type: 'varchar', nullable: true })
+  externalId: string;
 
   @Column({ type: 'enum', enum: GameType })
   game: GameType;
 
-  @Column({ type: 'varchar', length: 50 })
-  set_code: string;
+  @Column({ name: 'set_code', type: 'varchar', length: 50 })
+  setCode: string;
 
-  @Column({ type: 'varchar', length: 255 })
-  set_name: string;
+  @Column({ name: 'set_name', type: 'varchar', length: 255 })
+  setName: string;
 
-  @Column({ type: 'varchar', length: 100 })
-  card_code: string;
+  @Column({ name: 'card_code', type: 'varchar', length: 100 })
+  cardCode: string;
 
   @Column({ type: 'varchar', length: 255 })
   name: string;
@@ -54,12 +54,12 @@ export class CardDefinition {
   @Column({ type: 'varchar', length: 50, nullable: true })
   rarity: string;
 
-  @Column({ type: 'varchar' })
-  image_url: string;
+  @Column({ name: 'image_url', type: 'varchar' })
+  imageUrl: string;
 
-  @CreateDateColumn()
-  created_at: Date;
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt: Date;
 
-  @UpdateDateColumn()
-  updated_at: Date;
+  @UpdateDateColumn({ name: 'updated_at' })
+  updatedAt: Date;
 }

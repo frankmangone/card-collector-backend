@@ -17,69 +17,69 @@ export class CardSeeder {
 
     const cards = [
       {
-        external_id: 'op-001',
+        externalId: 'op-001',
         game: GameType.ONEPIECE,
-        set_code: 'OP01',
-        set_name: 'Romance Dawn',
-        card_code: 'OP01-001',
+        setCode: 'OP01',
+        setName: 'Romance Dawn',
+        cardCode: 'OP01-001',
         name: 'Monkey D. Luffy',
         type: 'Character',
         subtype: 'Protagonist',
         color: 'Red',
         rarity: 'Rare',
-        image_url: 'https://example.com/luffy.jpg',
+        imageUrl: 'https://example.com/luffy.jpg',
       },
       {
-        external_id: 'op-002',
+        externalId: 'op-002',
         game: GameType.ONEPIECE,
-        set_code: 'OP01',
-        set_name: 'Romance Dawn',
-        card_code: 'OP01-002',
+        setCode: 'OP01',
+        setName: 'Romance Dawn',
+        cardCode: 'OP01-002',
         name: 'Roronoa Zoro',
         type: 'Character',
         subtype: 'Swordsman',
         color: 'Green',
         rarity: 'Rare',
-        image_url: 'https://example.com/zoro.jpg',
+        imageUrl: 'https://example.com/zoro.jpg',
       },
       {
-        external_id: 'op-003',
+        externalId: 'op-003',
         game: GameType.ONEPIECE,
-        set_code: 'OP01',
-        set_name: 'Romance Dawn',
-        card_code: 'OP01-003',
+        setCode: 'OP01',
+        setName: 'Romance Dawn',
+        cardCode: 'OP01-003',
         name: 'Nami',
         type: 'Character',
         subtype: 'Navigator',
         color: 'Blue',
         rarity: 'Uncommon',
-        image_url: 'https://example.com/nami.jpg',
+        imageUrl: 'https://example.com/nami.jpg',
       },
       {
-        external_id: 'op-004',
+        externalId: 'op-004',
         game: GameType.ONEPIECE,
-        set_code: 'OP01',
-        set_name: 'Romance Dawn',
-        card_code: 'OP01-004',
+        setCode: 'OP01',
+        setName: 'Romance Dawn',
+        cardCode: 'OP01-004',
         name: 'Usopp',
         type: 'Character',
         subtype: 'Sniper',
         color: 'Yellow',
         rarity: 'Common',
-        image_url: 'https://example.com/usopp.jpg',
+        imageUrl: 'https://example.com/usopp.jpg',
       },
       {
-        external_id: 'op-005',
+        externalId: 'op-005',
         game: GameType.ONEPIECE,
-        set_code: 'OP02',
-        set_name: 'Paramount War',
-        card_code: 'OP02-001',
+        setCode: 'OP02',
+        setName: 'Paramount War',
+        cardCode: 'OP02-001',
         name: 'Gear 2nd Luffy',
         type: 'Character',
         subtype: 'Protagonist',
         color: 'Red',
         rarity: 'Super Rare',
-        image_url: 'https://example.com/gear2.jpg',
+        imageUrl: 'https://example.com/gear2.jpg',
       },
     ];
 
@@ -96,43 +96,43 @@ export class CardSeeder {
 
     const cards = [
       {
-        external_id: 'mtg-001',
+        externalId: 'mtg-001',
         game: GameType.MTG,
-        set_code: 'DOM',
-        set_name: 'Dominaria',
-        card_code: 'DOM-001',
+        setCode: 'DOM',
+        setName: 'Dominaria',
+        cardCode: 'DOM-001',
         name: 'Lightning Bolt',
         type: 'Instant',
         subtype: null,
         color: 'Red',
         rarity: 'Common',
-        image_url: 'https://example.com/lightning-bolt.jpg',
+        imageUrl: 'https://example.com/lightning-bolt.jpg',
       },
       {
-        external_id: 'mtg-002',
+        externalId: 'mtg-002',
         game: GameType.MTG,
-        set_code: 'DOM',
-        set_name: 'Dominaria',
-        card_code: 'DOM-002',
+        setCode: 'DOM',
+        setName: 'Dominaria',
+        cardCode: 'DOM-002',
         name: 'Counter Spell',
         type: 'Instant',
         subtype: null,
         color: 'Blue',
         rarity: 'Common',
-        image_url: 'https://example.com/counterspell.jpg',
+        imageUrl: 'https://example.com/counterspell.jpg',
       },
       {
-        external_id: 'mtg-003',
+        externalId: 'mtg-003',
         game: GameType.MTG,
-        set_code: 'DOM',
-        set_name: 'Dominaria',
-        card_code: 'DOM-003',
+        setCode: 'DOM',
+        setName: 'Dominaria',
+        cardCode: 'DOM-003',
         name: 'Dark Confidant',
         type: 'Creature',
         subtype: 'Human Wizard',
         color: 'Black',
         rarity: 'Rare',
-        image_url: 'https://example.com/bob.jpg',
+        imageUrl: 'https://example.com/bob.jpg',
       },
     ];
 
@@ -147,17 +147,17 @@ export class CardSeeder {
     const cardRepo = this.dataSource.getRepository(CardDefinition);
 
     const defaultCard: CardDefinition = {
-      external_id: 'test-card',
+      externalId: 'test-card',
       game: GameType.ONEPIECE,
-      set_code: 'TEST',
-      set_name: 'Test Set',
-      card_code: 'TEST-001',
+      setCode: 'TEST',
+      setName: 'Test Set',
+      cardCode: 'TEST-001',
       name: 'Test Card',
       type: 'Character',
       subtype: null,
       color: 'Red',
       rarity: 'Common',
-      image_url: 'https://example.com/test.jpg',
+      imageUrl: 'https://example.com/test.jpg',
       ...cardData,
     } as CardDefinition;
 
@@ -165,17 +165,17 @@ export class CardSeeder {
   }
 
   /**
-   * Get or create a card. If card with external_id doesn't exist, creates it.
+   * Get or create a card. If card with externalId doesn't exist, creates it.
    */
   async getOrCreateCard(cardData: Partial<CardDefinition>): Promise<CardDefinition> {
     const cardRepo = this.dataSource.getRepository(CardDefinition);
 
-    if (!cardData.external_id) {
-      throw new Error('external_id is required for getOrCreateCard');
+    if (!cardData.externalId) {
+      throw new Error('externalId is required for getOrCreateCard');
     }
 
     const existingCard = await cardRepo.findOne({
-      where: { external_id: cardData.external_id },
+      where: { externalId: cardData.externalId },
     });
 
     if (existingCard) {

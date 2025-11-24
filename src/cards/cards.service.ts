@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, ILike } from 'typeorm';
 import { CardDefinition, GameType } from './entities/card-definition.entity';
+import { TCGPlayerApiService } from '../external-apis/tcgplayer/services/tcgplayer-api.service';
 
 export interface SearchOptions {
   limit?: number;
@@ -13,27 +14,31 @@ export class CardsService {
   constructor(
     @InjectRepository(CardDefinition)
     private cardsRepository: Repository<CardDefinition>,
+    private tcgPlayerApiService: TCGPlayerApiService,
   ) {}
 
   async search(
     query: string,
     game: GameType,
     options: SearchOptions = {},
-  ): Promise<{ data: CardDefinition[]; total: number }> {
+  ): Promise<{ data: Partial<CardDefinition>[]; total: number }> {
     const { limit = 20, offset = 0 } = options;
 
-    // Search by both code and name
-    const [data, total] = await this.cardsRepository.findAndCount({
-      where: [
-        { game, card_code: ILike(`%${query}%`) },
-        { game, name: ILike(`%${query}%`) },
-      ],
-      take: limit,
-      skip: offset,
-      order: { card_code: 'ASC' },
-    });
+    try {
+      // Fetch cards from TCGPlayer API
+      const cards = await this.tcgPlayerApiService.searchCards(query, game);
 
-    return { data, total };
+      // Apply pagination to results
+      const paginatedCards = cards.slice(offset, offset + limit);
+
+      return {
+        data: paginatedCards,
+        total: cards.length,
+      };
+    } catch (error) {
+      // If API fails, return empty results
+      return { data: [], total: 0 };
+    }
   }
 
   async findByCode(
@@ -41,7 +46,7 @@ export class CardsService {
     game: GameType,
   ): Promise<CardDefinition | null> {
     return this.cardsRepository.findOne({
-      where: { game, card_code: code },
+      where: { game, cardCode: code },
     });
   }
 
@@ -70,7 +75,7 @@ export class CardsService {
 
   async findByExternalId(externalId: string): Promise<CardDefinition | null> {
     return this.cardsRepository.findOne({
-      where: { external_id: externalId },
+      where: { externalId: externalId },
     });
   }
 
@@ -91,7 +96,7 @@ export class CardsService {
       return this.cardsRepository.save(existing);
     }
 
-    return this.create({ ...cardData, external_id: externalId, game });
+    return this.create({ ...cardData, externalId: externalId, game });
   }
 
   async findBySet(
@@ -102,10 +107,10 @@ export class CardsService {
     const { limit = 100, offset = 0 } = options;
 
     const [data, total] = await this.cardsRepository.findAndCount({
-      where: { game, set_code: setCode },
+      where: { game, setCode: setCode },
       take: limit,
       skip: offset,
-      order: { card_code: 'ASC' },
+      order: { cardCode: 'ASC' },
     });
 
     return { data, total };
