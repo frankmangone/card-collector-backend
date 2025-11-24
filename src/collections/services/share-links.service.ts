@@ -72,24 +72,39 @@ export class ShareLinksService {
   }> {
     const shareLink = await this.shareLinksRepository.findOne({
       where: { token, is_active: true },
-      relations: ['collection', 'collection.entries', 'collection.entries.card_definition'],
+      relations: ['collection'],
     });
 
-    if (!shareLink) {
+    if (!shareLink || !shareLink.collection) {
       throw new NotFoundException('Invalid or inactive share link');
     }
 
-    const collection = shareLink.collection;
+    let collection = shareLink.collection;
 
-    // Filter entries based on share link type
-    let entries = collection.entries || [];
-    if (shareLink.type === ShareLinkType.TRADE) {
-      entries = entries.filter((e) => e.is_tradeable);
-    } else if (shareLink.type === ShareLinkType.WISHLIST) {
-      entries = entries.filter((e) => e.is_wishlist);
+    // Load owner separately
+    const collectionWithOwner = await this.collectionsRepository.findOne({
+      where: { id: collection.id },
+      relations: ['owner'],
+    });
+    if (collectionWithOwner) {
+      collection = collectionWithOwner;
     }
 
-    return { shareLink, collection, entries };
+    // Fetch entries separately with their card definitions
+    const entries = await this.entriesRepository.find({
+      where: { collection_id: collection.id },
+      relations: ['card_definition'],
+    });
+
+    // Filter entries based on share link type
+    let filteredEntries = entries;
+    if (shareLink.type === ShareLinkType.TRADE) {
+      filteredEntries = entries.filter((e) => e.is_tradeable);
+    } else if (shareLink.type === ShareLinkType.WISHLIST) {
+      filteredEntries = entries.filter((e) => e.is_wishlist);
+    }
+
+    return { shareLink, collection, entries: filteredEntries };
   }
 
   async regenerateToken(

@@ -1,4 +1,4 @@
-import { IsString, IsEnum, IsOptional, MaxLength, IsObject } from 'class-validator';
+import { IsString, IsEnum, IsOptional, IsBoolean, MaxLength, IsObject } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { GameType } from '../../cards/entities/card-definition.entity';
 
@@ -29,6 +29,14 @@ export class CreateCollectionDto {
   })
   @IsEnum(GameType)
   game: GameType;
+
+  @ApiPropertyOptional({
+    example: false,
+    description: 'Whether the collection is publicly visible',
+  })
+  @IsOptional()
+  @IsBoolean()
+  is_public?: boolean;
 
   @ApiPropertyOptional({
     example: { customField: 'customValue' },

@@ -17,7 +17,7 @@ function generateEmail(prefix: string): string {
   return `${prefix}-${Date.now()}-${emailCounter}-${Math.random().toString(36).substring(7)}@test.com`;
 }
 
-describe.skip('Collaborators (e2e)', () => {
+describe('Collaborators (e2e)', () => {
   let app: INestApplication;
   let dbHelper: DatabaseHelper;
   let testDbName: string;
@@ -153,7 +153,7 @@ describe.skip('Collaborators (e2e)', () => {
         .post(`/collections/${collectionUuid}/collaborators`)
         .set('Authorization', `Bearer ${ownerToken}`)
         .send({
-          email: 'editor@test.com',
+          email: editorEmail,
           role: CollaboratorRole.EDITOR,
         })
         .expect(201);
@@ -176,7 +176,7 @@ describe.skip('Collaborators (e2e)', () => {
 
     it('should return 404 for nonexistent collection', async () => {
       await request(app.getHttpServer())
-        .get('/collections/nonexistent-uuid/collaborators')
+        .get('/collections/00000000-0000-0000-0000-000000000000/collaborators')
         .set('Authorization', `Bearer ${ownerToken}`)
         .expect(404);
     });
@@ -187,7 +187,7 @@ describe.skip('Collaborators (e2e)', () => {
         .post(`/collections/${collectionUuid}/collaborators`)
         .set('Authorization', `Bearer ${ownerToken}`)
         .send({
-          email: 'editor@test.com',
+          email: editorEmail,
           role: CollaboratorRole.EDITOR,
         })
         .expect(201);
@@ -322,7 +322,7 @@ describe.skip('Collaborators (e2e)', () => {
 
     it('should return 404 for nonexistent collection', async () => {
       await request(app.getHttpServer())
-        .post('/collections/nonexistent-uuid/collaborators')
+        .post('/collections/00000000-0000-0000-0000-000000000000/collaborators')
         .set('Authorization', `Bearer ${ownerToken}`)
         .send({
           email: editorEmail,
@@ -342,12 +342,12 @@ describe.skip('Collaborators (e2e)', () => {
         .expect(400);
     });
 
-    it('should allow adding owner as owner', async () => {
+    it('should allow adding another user as owner', async () => {
       const response = await request(app.getHttpServer())
         .post(`/collections/${collectionUuid}/collaborators`)
         .set('Authorization', `Bearer ${ownerToken}`)
         .send({
-          email: ownerEmail,
+          email: otherEmail,
           role: CollaboratorRole.OWNER,
         })
         .expect(201);
@@ -545,7 +545,7 @@ describe.skip('Collaborators (e2e)', () => {
 
     it('should return 404 for nonexistent collection', async () => {
       await request(app.getHttpServer())
-        .delete('/collections/nonexistent-uuid/collaborators/' + collaboratorId)
+        .delete('/collections/00000000-0000-0000-0000-000000000000/collaborators/' + collaboratorId)
         .set('Authorization', `Bearer ${ownerToken}`)
         .expect(404);
     });
@@ -569,6 +569,7 @@ describe.skip('Collaborators (e2e)', () => {
         .send({
           email: testEditorEmail,
           password: 'TestPassword123!',
+          username: 'perm-editor',
         })
         .expect(201);
 
@@ -603,6 +604,7 @@ describe.skip('Collaborators (e2e)', () => {
         .send({
           email: testViewerEmail,
           password: 'TestPassword123!',
+          username: 'perm-viewer',
         })
         .expect(201);
 
@@ -635,6 +637,7 @@ describe.skip('Collaborators (e2e)', () => {
         .send({
           email: testEditorEmail2,
           password: 'TestPassword123!',
+          username: 'perm-editor2',
         })
         .expect(201);
 

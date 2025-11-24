@@ -226,17 +226,34 @@ export class TCGPlayerApiService {
   }
 
   /**
-   * Generate image URL for card
-   * TCGPlayer has a specific image URL format
+   * Generate image URL for card (returns medium size by default)
+   * TCGPlayer CDN format: https://tcgplayer-cdn.tcgplayer.com/product/{productId}_in_{width}x{height}.jpg
    */
   private generateImageUrl(
     product: TCGPlayerProduct,
     attrs: Record<string, unknown>,
   ): string {
-    // TCGPlayer image URL format:
-    // https://tcgplayer.com/images/products/[productId].jpg
-    // or we could use: https://tcgcdn.net/img/products/[productId]/
-    return `https://tcgcdn.net/img/products/${product.productId}/`;
+    // Return medium size (400x400) as default for database storage
+    return `https://tcgplayer-cdn.tcgplayer.com/product/${product.productId}_in_400x400.jpg`;
+  }
+
+  /**
+   * Generate all image URL sizes for a product
+   * Returns thumbnail, medium, large, and original sizes
+   */
+  generateImageUrls(productId: number): {
+    thumbnail: string;
+    medium: string;
+    large: string;
+    original: string;
+  } {
+    const baseUrl = 'https://tcgplayer-cdn.tcgplayer.com/product';
+    return {
+      thumbnail: `${baseUrl}/${productId}_in_200x200.jpg`,
+      medium: `${baseUrl}/${productId}_in_400x400.jpg`,
+      large: `${baseUrl}/${productId}_in_1000x1000.jpg`,
+      original: `${baseUrl}/${productId}_in_1800x1800.jpg`,
+    };
   }
 
   /**

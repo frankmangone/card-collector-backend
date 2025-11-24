@@ -113,3 +113,14 @@ export interface TCGPlayerSearchResponse {
   errors: string[];
   results: TCGPlayerSearchResult[];
 }
+
+/**
+ * TCGPlayer image URLs in multiple sizes
+ * Actual format: https://tcgplayer-cdn.tcgplayer.com/product/{productId}_in_{width}x{height}.jpg
+ */
+export interface TCGPlayerImageUrls {
+  thumbnail: string; // 200x200
+  medium: string; // 400x400
+  large: string; // 1000x1000
+  original: string; // Full size 1800x1800
+}

@@ -66,7 +66,11 @@ export class CollaboratorsService {
       role,
     });
 
-    return this.collaboratorsRepository.save(collaborator);
+    const saved = await this.collaboratorsRepository.save(collaborator);
+    return this.collaboratorsRepository.findOne({
+      where: { id: saved.id },
+      relations: ['user'],
+    }) as Promise<CollectionCollaborator>;
   }
 
   async updateCollaboratorRole(
@@ -102,7 +106,11 @@ export class CollaboratorsService {
     }
 
     collaborator.role = newRole;
-    return this.collaboratorsRepository.save(collaborator);
+    const saved = await this.collaboratorsRepository.save(collaborator);
+    return this.collaboratorsRepository.findOne({
+      where: { id: saved.id },
+      relations: ['user'],
+    }) as Promise<CollectionCollaborator>;
   }
 
   async removeCollaborator(
