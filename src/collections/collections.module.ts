@@ -4,6 +4,7 @@ import { Collection } from './entities/collection.entity';
 import { CollectionEntry } from './entities/collection-entry.entity';
 import { CollectionCollaborator } from './entities/collection-collaborator.entity';
 import { ShareLink } from './entities/share-link.entity';
+import { CardDefinition } from '../cards/entities/card-definition.entity';
 import { CollectionsService } from './services/collections.service';
 import { CollaboratorsService } from './services/collaborators.service';
 import { ShareLinksService } from './services/share-links.service';
@@ -19,6 +20,7 @@ import { UsersModule } from '../users/users.module';
       CollectionEntry,
       CollectionCollaborator,
       ShareLink,
+      CardDefinition,
     ]),
     UsersModule,
   ],

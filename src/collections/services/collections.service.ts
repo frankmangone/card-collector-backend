@@ -9,6 +9,7 @@ import { Repository } from 'typeorm';
 import { Collection } from '../entities/collection.entity';
 import { CollectionEntry } from '../entities/collection-entry.entity';
 import { CollectionCollaborator, CollaboratorRole } from '../entities/collection-collaborator.entity';
+import { CardDefinition } from '../../cards/entities/card-definition.entity';
 import { CreateCollectionDto } from '../dtos/create-collection.dto';
 import { UpdateCollectionDto } from '../dtos/update-collection.dto';
 import { CreateEntryDto } from '../dtos/create-entry.dto';
@@ -23,6 +24,8 @@ export class CollectionsService {
     private entriesRepository: Repository<CollectionEntry>,
     @InjectRepository(CollectionCollaborator)
     private collaboratorsRepository: Repository<CollectionCollaborator>,
+    @InjectRepository(CardDefinition)
+    private cardsRepository: Repository<CardDefinition>,
   ) {}
 
   async create(
@@ -121,6 +124,17 @@ export class CollectionsService {
     if (!canEdit) {
       throw new ForbiddenException(
         'You do not have permission to edit this collection',
+      );
+    }
+
+    // Verify card exists in database (must have been searched first)
+    const card = await this.cardsRepository.findOne({
+      where: { id: createEntryDto.card_definition_id },
+    });
+
+    if (!card) {
+      throw new NotFoundException(
+        'Card not found. Please search for the card first to add it to your collection.',
       );
     }
 

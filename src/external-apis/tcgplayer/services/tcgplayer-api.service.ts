@@ -149,27 +149,28 @@ export class TCGPlayerApiService {
   }
 
   /**
-   * Check if product is a card (not sealed product, supplies, etc.)
+   * Check if product is a card (not sealed product, supplies, bundles, etc.)
+   * Filters out: sealed products, bundles, accessories, items without card numbers
    */
   private isCardProduct(product: TCGPlayerProduct): boolean {
-    // Product type 0 is typically cards
-    // We can also filter by productLineName containing 'Card Game'
-    if (product.productTypeId === 0) {
-      return true;
+    const attrs = product.customAttributes;
+
+    // Must have a card number - this is the primary indicator
+    if (!attrs || !attrs.number) {
+      return false;
     }
 
-    // Fallback: check if it has customAttributes typical of cards
-    if (
-      product.customAttributes &&
-      (product.customAttributes.cardType ||
-        product.customAttributes.number ||
-        product.customAttributes.power ||
-        product.customAttributes.cost)
-    ) {
-      return true;
+    // Must have a card type (Character, Spell, Land, etc.)
+    if (!attrs.cardType || !Array.isArray(attrs.cardType) || attrs.cardType.length === 0) {
+      return false;
     }
 
-    return false;
+    // Exclude sealed products
+    if (product.sealed) {
+      return false;
+    }
+
+    return true;
   }
 
   /**
